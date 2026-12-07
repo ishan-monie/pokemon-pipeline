@@ -1,0 +1,15 @@
+# Key-pair login. Set these in your own terminal before running dbt:
+#   SNOWFLAKE_USER, SNOWFLAKE_PRIVATE_KEY_PATH
+pokemon_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: AD91361.us-east-2.aws
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      role: ACCOUNTADMIN
+      warehouse: DEMO_WH
+      database: DBT_DB
+      schema: POKEMON
+      threads: 4

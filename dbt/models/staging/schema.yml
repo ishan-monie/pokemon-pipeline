@@ -1,0 +1,85 @@
+version: 2
+
+models:
+  - name: stg_pokemon
+    description: Default-form Pokemon only (alternate forms removed), one row per Pokemon.
+    columns:
+      - name: pokemon_id
+        description: PokeAPI id of the Pokemon.
+        tests: [unique, not_null]
+      - name: species_name
+        description: Name of the species this Pokemon belongs to.
+        tests: [not_null]
+
+  - name: stg_pokemon_stats
+    description: One row per Pokemon per base stat.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [pokemon_id, stat_name]
+    columns:
+      - name: stat_name
+        description: Stat name with underscores (hp, attack, special_attack, ...).
+        tests:
+          - accepted_values:
+              arguments:
+                values: [hp, attack, defense, special_attack, special_defense, speed]
+      - name: base_stat
+        tests: [not_null]
+
+  - name: stg_pokemon_types
+    description: One row per Pokemon per type slot, battle types only.
+    columns:
+      - name: slot
+        tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2]
+      - name: type_name
+        tests: [not_null]
+
+  - name: stg_pokemon_species
+    description: One row per species.
+    columns:
+      - name: species_id
+        tests: [unique, not_null]
+      - name: species_name
+        tests: [unique, not_null]
+      - name: generation_name
+        tests: [not_null]
+
+  - name: stg_evolution_stages
+    description: One row per species with its position in the evolution chain.
+    columns:
+      - name: species_name
+        tests: [unique, not_null]
+      - name: evolution_stage
+        tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3]
+
+  - name: stg_type_relations
+    description: Non-neutral damage multipliers between battle types.
+    columns:
+      - name: multiplier
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 0.5, 2]
+
+  - name: stg_generations
+    description: The nine generations.
+    columns:
+      - name: generation_id
+        tests: [unique, not_null]
+      - name: generation_name
+        tests: [unique, not_null]
+
+  - name: stg_competitive_tiers
+    description: Smogon tier per Showdown species id, with a numeric rank for the main singles ladder.
+    columns:
+      - name: showdown_id
+        tests: [unique, not_null]
+      - name: tier
+        tests: [not_null]

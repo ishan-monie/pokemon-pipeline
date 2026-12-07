@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: pokeapi
+    description: Raw PokeAPI tables loaded by the Fivetran Connector SDK (extract/connector.py).
+    database: PC_FIVETRAN_DB
+    schema: POKEMON_POKEAPI
+    tables:
+      - name: pokemon
+        description: One row per Pokemon, including alternate forms (mega, regional, etc).
+      - name: pokemon_stats
+        description: One row per Pokemon per base stat (6 stats each).
+      - name: pokemon_types
+        description: One row per Pokemon per type slot (1 or 2).
+      - name: pokemon_species
+        description: One row per species, with generation and legendary flags.
+      - name: evolution_stages
+        description: One row per species with its stage in the evolution chain.
+      - name: type_relations
+        description: Damage multipliers for non-neutral attacking/defending type pairs.
+      - name: generations
+        description: The 9 generations and their main region.
+      - name: competitive_tiers
+        description: >
+          Smogon tier per species from Pokemon Showdown's formats-data (a snapshot, not PokeAPI).
+          Keyed by Showdown id, which is the species name with punctuation removed.
