@@ -93,7 +93,7 @@ def get_connection():
                                   format=serialization.PrivateFormat.PKCS8,
                                   encryption_algorithm=serialization.NoEncryption())
     return snowflake.connector.connect(
-        account="AD91361.us-east-2.aws", user=os.environ["SNOWFLAKE_USER"], private_key=key_bytes,
+        account="BCXLHRO-OK76037", user=os.environ["SNOWFLAKE_USER"], private_key=key_bytes,
         role="ACCOUNTADMIN", warehouse="DEMO_WH", database="DBT_DB", schema="POKEMON")
 
 
