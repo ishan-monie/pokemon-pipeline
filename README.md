@@ -107,6 +107,31 @@ Pick up to six Pokémon and the page shows:
 Interactive controls: team multiselect, tier multiselect, opponent-type multiselect, hover tooltips on
 every chart.
 
+## 5. Orchestration (Airflow, optional)
+
+An Astro Airflow project in [airflow/](airflow/) runs the whole pipeline as one DAG, `pokemon_pipeline`:
+
+```
+fivetran_sync  ->  dbt_run  ->  dbt_test
+```
+
+- `fivetran_sync` calls the Fivetran REST API to start a sync of the connector and waits for it to finish.
+  Set the DAG param `run_fivetran_sync` to `false` to run only the dbt steps.
+- `dbt_run` and `dbt_test` run the dbt project, which is mounted into the container.
+- It is scheduled weekly, since the source data rarely changes.
+
+Run it locally (needs Docker and the Astro CLI):
+
+```powershell
+cd airflow
+copy .env.example .env        # then fill in FIVETRAN_API_KEY, FIVETRAN_CONNECTION_ID and the key path
+$env:SNOWFLAKE_KEY_FILE = "C:/path/to/rsa_key.p8"
+astro dev start               # Airflow UI at http://localhost:8080
+```
+
+Secrets stay out of the repo: the `.env` file is git-ignored and the Snowflake key is mounted from the
+host at run time. A successful run is in [screenshots/airflow_dag_success.png](screenshots/airflow_dag_success.png).
+
 ## Notes and limitations
 
 - Tiers are a snapshot and only species legal in current play have a ranked tier; the rest show as
@@ -121,6 +146,7 @@ every chart.
 
 ```
 extract/      Fivetran connector (connector.py, configuration.json)
+airflow/      Airflow DAG that runs sync, dbt run and dbt test
 dbt/          dbt project (models/staging, models/marts, tests in schema.yml)
 app/          Streamlit dashboard
 screenshots/  pipeline run evidence

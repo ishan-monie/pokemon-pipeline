@@ -1,0 +1,7 @@
+# Mounts the dbt project and the Snowflake key into the scheduler, where tasks run.
+# Nothing secret is stored in the repo: SNOWFLAKE_KEY_FILE comes from the local .env.
+services:
+  scheduler:
+    volumes:
+      - ../dbt:/usr/local/airflow/dbt
+      - ${SNOWFLAKE_KEY_FILE}:/usr/local/airflow/keys/rsa_key.p8:ro
